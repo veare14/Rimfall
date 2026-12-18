@@ -18,40 +18,72 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 <body>
 <div id="app"></div>
 <style>
-#ui{position:fixed;inset:0;display:grid;place-items:center start;padding:24px clamp(16px,5vw,72px);background:linear-gradient(90deg,rgba(18,12,36,.92) 0%,rgba(18,12,36,.7) 45%,rgba(18,12,36,0) 80%);overflow:auto;transition:opacity .4s}
+#ui{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#2a1250 0%,#140a2c 55%,#07040f 100%);overflow:hidden;transition:opacity .6s}
 #ui.hide{opacity:0;pointer-events:none}
-.card{max-width:520px;width:100%}
-h1{font-size:clamp(40px,8vw,64px);line-height:1;margin:0 0 6px;letter-spacing:2px;color:#fff;text-shadow:4px 4px 0 #6a20a0,8px 8px 0 rgba(0,0,0,.35)}
-.tag{color:var(--cyan);font-size:18px;margin:0 0 18px}
-.lead{color:var(--soft);margin:0 0 18px;max-width:60ch}
-.prog{height:14px;border:3px solid #fff;background:#1e1640;margin:0 0 6px;image-rendering:pixelated}
-#bar{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--gold) 0 12px,#ffc860 12px 16px);transition:width .2s}
-#msg{font-size:14px;color:var(--soft);margin:0 0 18px;min-height:21px}
-.row{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px}
-button{font:inherit;font-size:20px;font-weight:700;padding:12px 22px;min-height:52px;border:3px solid #fff;background:var(--gold);color:#1a1030;cursor:pointer;box-shadow:4px 4px 0 #6a20a0}
-button.alt{background:transparent;color:#fff;box-shadow:4px 4px 0 rgba(0,0,0,.4)}
-button:disabled{opacity:.5;cursor:default}
-button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;font-size:14px}
-.ctl div{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.15);padding:10px 12px}
-.ctl b{color:var(--gold);display:block;margin-bottom:4px;font-size:15px}
-.ctl p{margin:0 0 3px;color:var(--soft)}
-#vrnote{font-size:13px;color:var(--soft);margin:-8px 0 16px}
-#loading.done .prog{border-color:var(--cyan)}
+#sky{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(560px,100%)}
+#star{width:clamp(120px,22vmin,200px);height:auto;aspect-ratio:1;image-rendering:pixelated;image-rendering:crisp-edges;margin:0 0 6px}
+h1{position:relative;font-size:clamp(52px,12vw,104px);line-height:1;margin:0 0 30px;letter-spacing:6px;font-weight:700;
+  background:linear-gradient(180deg,#ffffff 0%,#f0dcff 30%,#c08aff 62%,#8a4ae0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(4px 4px 0 #2a0a50) drop-shadow(0 0 18px rgba(176,112,255,.55))}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:0 0 18px}
+button{font:inherit;font-size:22px;font-weight:700;letter-spacing:1px;padding:14px 28px;min-height:58px;min-width:220px;border:3px solid #f0dcff;background:#9a4aff;color:#fff;cursor:pointer;box-shadow:5px 5px 0 #2a0a50;text-shadow:2px 2px 0 #3a1270;transition:transform .08s,box-shadow .08s,background .15s}
+button:hover:not(:disabled){background:#b070ff;transform:translate(-2px,-2px);box-shadow:7px 7px 0 #2a0a50}
+button:active:not(:disabled){transform:translate(3px,3px);box-shadow:2px 2px 0 #2a0a50}
+button.alt{background:rgba(20,8,44,.6);color:#f0dcff;border-color:#b070ff}
+button.alt:hover:not(:disabled){background:rgba(80,30,140,.7)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.prog{width:min(360px,80%);height:10px;border:2px solid #b070ff;background:#160a30;margin:0 0 6px}
+#bar{height:100%;width:0;background:repeating-linear-gradient(90deg,#c08aff 0 10px,#f0dcff 10px 14px);transition:width .2s}
+#msg{font-size:14px;color:#c8b8e8;margin:0;min-height:21px}
+#loading.done .prog{opacity:0;height:0;margin:0;border:0}
+#vrnote{font-size:13px;color:#b8a8d8;max-width:46ch;margin:10px 0 0}
 </style>
-<div id="ui"><div class="card" id="loading">
+<div id="ui"><canvas id="sky"></canvas><div class="card" id="loading">
+  <canvas id="star" width="48" height="48" aria-hidden="true"></canvas>
   <h1>RIMFALL</h1>
-  <p class="tag">A pixel-art survival island for Quest 2</p>
-  <p class="lead">Six surface biomes, five cave biomes, the Void below — and something in the sea that keeps you on the island.</p>
+  <div class="row"><button id="vr" disabled>Play in VR</button><button id="desk" class="alt" disabled>Play without VR</button></div>
   <div class="prog"><div id="bar"></div></div>
   <p id="msg">Generating the island…</p>
-  <div class="row"><button id="vr" disabled>Checking VR…</button><button id="desk" class="alt" disabled>Play in browser</button></div>
-  <p id="vrnote" hidden>Open this page in the Meta Quest Browser to play in VR. If VR stays unavailable here, the page may be inside a frame that blocks WebXR: host the downloaded HTML file on any https site.</p>
-  <div class="ctl">
-    <div><b>Quest 2</b><p>Left stick move · Right stick turn / hotbar</p><p>A jump · Right trigger use · swing for real</p><p>Point + swipe down: menu · Y/B toggle</p><p>Left trigger talk / open · X quick heal</p></div>
-    <div><b>Browser</b><p>WASD move · Mouse look · Space jump</p><p>Left click use · Right click talk / open</p><p>E menu · 1–8 or wheel hotbar · Q use</p><p>Esc frees the mouse</p></div>
-  </div>
+  <p id="vrnote" hidden>For VR, open this page in the Meta Quest Browser. If VR stays unavailable, the page may be inside a frame that blocks WebXR: host the HTML file on any https site.</p>
 </div></div>
+<script>
+// ---- title screen: a pixel-art star that breathes and sparkles, over a field of purple pixel stars ----
+(() => {
+  const ui = document.getElementById('ui'), sky = document.getElementById('sky'), sc = sky.getContext('2d'), star = document.getElementById('star'), st = star.getContext('2d'), h1 = ui.querySelector('h1');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches; const PX = 3; let W = 0, H = 0, stars = [], titleStars = [], shoot = null, t0 = performance.now();
+  const PAL = ['#5a2a9a', '#8a4ae0', '#b070ff', '#d8b8ff', '#ffffff'];
+  function resize() { W = Math.ceil(innerWidth / PX); H = Math.ceil(innerHeight / PX); sky.width = W; sky.height = H;
+    stars = Array.from({ length: Math.round(W * H / 260) }, () => ({ x: Math.random() * W, y: Math.random() * H, c: Math.random(), s: Math.random() < .12 ? 2 : 1, p: Math.random() * 6.28, sp: .6 + Math.random() * 2.2, d: .02 + Math.random() * .08 }));
+    const r = h1.getBoundingClientRect(); titleStars = Array.from({ length: 22 }, (_, i) => ({ x: (r.left - r.width * .08 + Math.random() * r.width * 1.16) / PX, y: (r.top - r.height * .2 + Math.random() * r.height * 1.05) / PX, s: 1 + (Math.random() * 3 | 0), p: Math.random() * 6.28, sp: 1 + Math.random() * 2 })); }
+  const plus = (ctx, x, y, s, col, core) => { x |= 0; y |= 0; ctx.fillStyle = col; for (let k = -s; k <= s; k++) { ctx.fillRect(x + k, y, 1, 1); ctx.fillRect(x, y + k, 1, 1); } if (s > 1) { ctx.fillRect(x - 1, y - 1, 3, 3); } ctx.fillStyle = core; ctx.fillRect(x, y, 1, 1); };
+  function drawSky(t) { sc.clearRect(0, 0, W, H);
+    for (const s of stars) { s.x -= s.d; if (s.x < -2) s.x = W + 2; const tw = .5 + .5 * Math.sin(t * s.sp + s.p); const col = PAL[Math.min(4, (s.c * 3 + tw * 2) | 0)]; sc.globalAlpha = .35 + tw * .65;
+      if (s.s === 2 && tw > .55) plus(sc, s.x, s.y, 1, col, '#fff'); else { sc.fillStyle = col; sc.fillRect(s.x | 0, s.y | 0, 1, 1); } }
+    sc.globalAlpha = 1;
+    for (const s of titleStars) { const tw = .5 + .5 * Math.sin(t * s.sp + s.p); const sz = Math.max(0, Math.round(s.s * (.4 + tw * .8))); sc.globalAlpha = .3 + tw * .7; if (sz) plus(sc, s.x, s.y, sz, tw > .7 ? '#d8b8ff' : '#9a5aff', '#fff'); else { sc.fillStyle = '#8a4ae0'; sc.fillRect(s.x | 0, s.y | 0, 1, 1); } }
+    sc.globalAlpha = 1;
+    if (!shoot && Math.random() < .006) shoot = { x: Math.random() * W * .8 + W * .2, y: Math.random() * H * .4, l: 0 };
+    if (shoot) { shoot.l += 1.6; for (let k = 0; k < 14; k++) { const q = shoot.l - k; if (q < 0) continue; sc.globalAlpha = 1 - k / 14; sc.fillStyle = k < 2 ? '#fff' : k < 6 ? '#d8b8ff' : '#8a4ae0'; sc.fillRect((shoot.x - q) | 0, (shoot.y + q * .5) | 0, 1, 1); } sc.globalAlpha = 1; if (shoot.l > 90) shoot = null; } }
+  // the hero star, redrawn as pixels every frame: four long rays, four short ones, a glowing core
+  function drawStar(t) { const N = 48, c = 23.5; st.clearRect(0, 0, N, N); const img = st.createImageData(N, N), d = img.data;
+    const L = 17 + Math.sin(t * 1.6) * 3, Ld = 8 + Math.sin(t * 1.6 + 1.6) * 2.5, rot = Math.sin(t * .5) * .12, pulse = .5 + .5 * Math.sin(t * 3.2);
+    const cs = Math.cos(rot), sn = Math.sin(rot); const col = [[42, 10, 80], [106, 42, 190], [154, 74, 255], [200, 150, 255], [240, 220, 255], [255, 255, 255]];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx0 = x - c, dy0 = y - c; const dx = dx0 * cs - dy0 * sn, dy = dx0 * sn + dy0 * cs; const ax = Math.abs(dx), ay = Math.abs(dy), r = Math.hypot(dx, dy);
+      const main = Math.max(0, 1 - ay / Math.max(.01, 3.2 * (1 - ax / L))) * (ax < L ? 1 : 0), mainV = Math.max(0, 1 - ax / Math.max(.01, 3.2 * (1 - ay / L))) * (ay < L ? 1 : 0);
+      const u = (dx + dy) / 1.414, v = (dx - dy) / 1.414, au = Math.abs(u), av = Math.abs(v); const diag = Math.max(au < Ld ? Math.max(0, 1 - av / (1.8 * (1 - au / Ld))) : 0, av < Ld ? Math.max(0, 1 - au / (1.8 * (1 - av / Ld))) : 0);
+      let k = Math.max(main, mainV, diag * .85, r < 6 ? 1 - r / 9 : 0); if (k <= .02) { const halo = r < 13 + pulse * 3 && r > 11 + pulse * 3 && ((x + y + (t * 8 | 0)) % 3 === 0); if (!halo) continue; k = .12; }
+      const lvl = r < 2.2 + pulse ? 5 : k > .75 ? 4 : k > .5 ? 3 : k > .28 ? 2 : k > .14 ? 1 : 0; const C = col[lvl]; const i = (y * N + x) * 4; d[i] = C[0]; d[i + 1] = C[1]; d[i + 2] = C[2]; d[i + 3] = 255; }
+    // a glint sweeping around the rays
+    const ga = t * 2.2, gx = Math.round(c + Math.cos(ga) * 9), gy = Math.round(c + Math.sin(ga) * 9); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = ((gy + b) * N + gx + a) * 4; if (d[i + 3]) { d[i] = d[i + 1] = d[i + 2] = 255; } }
+    st.putImageData(img, 0, 0); star.style.transform = `translateY(${Math.sin(t * 1.1) * 6}px)`; }
+  let raf = 0; function frame(now) { if (ui.classList.contains('hide')) { raf = 0; return; } const t = (now - t0) / 1000; drawSky(t); drawStar(t); if (!still) raf = requestAnimationFrame(frame); }
+  addEventListener('resize', () => { resize(); if (still) frame(performance.now()); }); resize(); requestAnimationFrame(frame);
+  if (document.fonts) document.fonts.ready.then(resize);
+  new MutationObserver(() => { if (!ui.classList.contains('hide') && !raf && !still) raf = requestAnimationFrame(frame); }).observe(ui, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -7735,9 +7767,9 @@ async function boot() {
   updateChunkVisibility({ x: spawnPoint.x * BS, y: SEA * BS + 6, z: spawnPoint.z * BS });
   document.getElementById('loading').classList.add('done');
   const vrBtn = document.getElementById('vr'), deskBtn = document.getElementById('desk');
-  deskBtn.disabled = false; if (IS_TOUCH) deskBtn.textContent = 'Play on this device (touch)'; deskBtn.onclick = () => { audio(); startGame(false); if (IS_TOUCH) startTouch(); else renderer.domElement.requestPointerLock(); };
+  deskBtn.disabled = false; if (IS_TOUCH) deskBtn.textContent = 'Play without VR (touch)'; deskBtn.onclick = () => { audio(); startGame(false); if (IS_TOUCH) startTouch(); else renderer.domElement.requestPointerLock(); };
   let vrOk = false; try { vrOk = navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) { }
-  if (vrOk) { vrBtn.disabled = false; vrBtn.textContent = 'Enter VR'; vrBtn.onclick = enterVR; } else { vrBtn.textContent = 'VR not available here'; document.getElementById('vrnote').hidden = false; }
+  if (vrOk) { vrBtn.disabled = false; vrBtn.textContent = 'Play in VR'; vrBtn.onclick = enterVR; } else { vrBtn.textContent = 'VR not available'; document.getElementById('vrnote').hidden = false; }
 }
 async function enterVR() {
   audio(); try {
